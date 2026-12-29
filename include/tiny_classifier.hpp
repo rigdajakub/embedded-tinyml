@@ -31,9 +31,9 @@ class TinyClassifier {
 public:
     // 0 = POKOJ, 1 = KLOPNUTIE, 2 = TRASENIE
     static constexpr std::array<Neuron, 3> kDefaultNeurons{{
-        {0, 0, 1000},
-        {6, 0, 0},
-        {0, 2, -200}
+        {-104, -1, 55000}, // POKOJ
+        {63, -8, 9783},    // KLOPNUTIE
+        {40, 9, -64783}    // TRASENIE
     }};
 
     constexpr explicit TinyClassifier(
