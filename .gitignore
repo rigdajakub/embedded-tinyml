@@ -5,3 +5,5 @@ build/
 *.bin
 *.hex
 __pycache__/
+
+build-stm32/
