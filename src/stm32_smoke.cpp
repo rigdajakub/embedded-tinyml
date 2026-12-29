@@ -1,10 +1,14 @@
+#include "motion_detector.hpp"
 #include "ring_buffer.hpp"
 
-RingBuffer<int, 64> g_buffer;
+RingBuffer<AccelSample, 16> g_sensor_buffer;
+MotionDetector<8> g_detector(150);
 
-int stm32_smoke_test() {
-    g_buffer.push(42);
-    int hodnota = 0;
-    g_buffer.pop(hodnota);
-    return hodnota;
+MotionState stm32_smoke_test(const AccelSample& sample) {
+    g_sensor_buffer.push(sample);
+    AccelSample out{};
+    if (g_sensor_buffer.pop(out)) {
+        return g_detector.update(out);
+    }
+    return MotionState::Unknown;
 }
