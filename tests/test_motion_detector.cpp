@@ -69,6 +69,33 @@ int main() {
     }
 
     assert(rb.empty());
+    // 3. cast: extremne hodnoty int16_t (-32768 / 32767) bez overflow
+    constexpr std::int16_t kMin16 = -32768;
+    constexpr std::int16_t kMax16 = 32767;
+    MotionDetector<8> extreme_detector(150);
+    MotionState ext_state = MotionState::Unknown;
+
+    for (int i = 0; i < 8; ++i) {
+        ext_state = extreme_detector.update({kMin16, kMin16, kMin16});
+    }
+    assert(ext_state == MotionState::Still);
+    assert(extreme_detector.last_score() == 0);
+
+    extreme_detector.reset();
+    for (int i = 0; i < 8; ++i) {
+        ext_state = extreme_detector.update({kMax16, kMax16, kMax16});
+    }
+    assert(ext_state == MotionState::Still);
+    assert(extreme_detector.last_score() == 0);
+
+    extreme_detector.reset();
+    for (int i = 0; i < 8; ++i) {
+        const std::int16_t val = (i % 2 == 0) ? kMin16 : kMax16;
+        ext_state = extreme_detector.update({val, val, val});
+    }
+    assert(ext_state == MotionState::Moving);
+    assert(extreme_detector.last_score() == 196605);
+
     std::cout << "Test detektora pohybu presiel!\n";
     return 0;
 }

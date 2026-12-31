@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build g++ python3 \
+            gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib
+
+      - name: Configure and build PC tests
+        run: |
+          cmake -S . -B build -G Ninja
+          cmake --build build
+
+      - name: Run PC tests
+        run: |
+          ./build/test_ring_buffer
+          ./build/test_motion_detector
+          ./build/test_tiny_classifier
+          ./build/test_motion_pipeline
+
+      - name: Check Python training script
+        run: python3 tools/train_classifier.py
+
+      - name: Configure and build STM32 core
+        run: |
+          cmake -S . -B build-stm32 -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE=cmake/stm32_cortex_m33.cmake
+          cmake --build build-stm32
+          arm-none-eabi-size build-stm32/libstm32_core.a

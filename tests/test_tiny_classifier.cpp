@@ -86,6 +86,38 @@ int main() {
         if (i == 17) { assert(out == MotionClass::Shake); }
     }
 
+    // 6. Extremne hodnoty int16_t (-32768 / 32767) bez overflow
+    constexpr std::int16_t kMin16 = -32768;
+    constexpr std::int16_t kMax16 = 32767;
+
+    clf.reset();
+    for (int i = 0; i < 8; ++i) {
+        stav = clf.update({kMin16, kMin16, kMin16});
+    }
+    assert(stav == MotionClass::Still);
+    assert(clf.last_features().spread == 0);
+    assert(clf.last_features().energy == 0);
+
+    clf.reset();
+    for (int i = 0; i < 8; ++i) {
+        stav = clf.update({kMax16, kMax16, kMax16});
+    }
+    assert(stav == MotionClass::Still);
+    assert(clf.last_features().spread == 0);
+    assert(clf.last_features().energy == 0);
+
+    clf.reset();
+    for (int i = 0; i < 8; ++i) {
+        const std::int16_t val = (i % 2 == 0) ? kMin16 : kMax16;
+        stav = clf.update({val, val, val});
+    }
+    assert(stav == MotionClass::Shake);
+    assert(clf.last_features().spread == 196605);
+    assert(clf.last_features().energy == 1376235);
+    assert(clf.last_scores()[0] == -21768155);
+    assert(clf.last_scores()[1] == 1386018);
+    assert(clf.last_scores()[2] == 20185532);
+
     std::cout << "Test TinyClassifier presiel!\n";
     return 0;
 }

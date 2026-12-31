@@ -10,7 +10,7 @@ if(CMAKE_CROSSCOMPILING)
     )
     target_include_directories(stm32_core PUBLIC include)
     target_compile_options(stm32_core PRIVATE
-        -mcpu=cortex-m33 -mthumb -O2
+        -mcpu=cortex-m33 -mthumb -O2 -fstack-usage
         -Wall -Wextra -Wpedantic -Wconversion -Wshadow
         -fno-exceptions -fno-rtti
     )
@@ -40,8 +40,15 @@ else()
         -fno-exceptions -fno-rtti
     )
 
+    add_executable(test_motion_pipeline tests/test_motion_pipeline.cpp)
+    target_include_directories(test_motion_pipeline PRIVATE include)
+    target_compile_options(test_motion_pipeline PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        -fno-exceptions -fno-rtti
+    )
+
     if(ENABLE_SANITIZERS)
-        foreach(t test_ring_buffer test_motion_detector test_tiny_classifier)
+        foreach(t test_ring_buffer test_motion_detector test_tiny_classifier test_motion_pipeline)
             target_compile_options(${t} PRIVATE -fsanitize=address,undefined -g -O1)
             target_link_options(${t} PRIVATE -fsanitize=address,undefined)
         endforeach()
