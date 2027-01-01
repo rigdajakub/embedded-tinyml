@@ -15,7 +15,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y \
-            cmake ninja-build g++ python3 \
+            cmake ninja-build g++ python3 python3-serial \
             gcc-arm-none-eabi libstdc++-arm-none-eabi-newlib
 
       - name: Configure and build PC tests
@@ -32,6 +32,9 @@ jobs:
 
       - name: Check Python training script
         run: python3 tools/train_classifier.py
+
+      - name: Run Python UART collector tests
+        run: python3 -m unittest discover -s tests -v
 
       - name: Configure and build STM32 core
         run: |
