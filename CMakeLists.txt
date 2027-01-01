@@ -47,8 +47,15 @@ else()
         -fno-exceptions -fno-rtti
     )
 
+    add_executable(parity_probe tests/parity_probe.cpp)
+    target_include_directories(parity_probe PRIVATE include)
+    target_compile_options(parity_probe PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wshadow
+        -fno-exceptions -fno-rtti
+    )
+
     if(ENABLE_SANITIZERS)
-        foreach(t test_ring_buffer test_motion_detector test_tiny_classifier test_motion_pipeline)
+        foreach(t test_ring_buffer test_motion_detector test_tiny_classifier test_motion_pipeline parity_probe)
             target_compile_options(${t} PRIVATE -fsanitize=address,undefined -g -O1)
             target_link_options(${t} PRIVATE -fsanitize=address,undefined)
         endforeach()
